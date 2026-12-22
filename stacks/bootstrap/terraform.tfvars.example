@@ -1,0 +1,160 @@
+# Proxmox VE node names in your cluster.
+# Add additional node names here when expanding beyond a single node.
+nodes = ["pve01"]
+
+# Ceph release codename ("squid" for PVE 8.3+/9.x, "reef" for older PVE 8.x, or null to skip).
+ceph_release = "squid"
+
+# Set to true only if you plan to run Ceph on your cluster.
+enable_ceph_no_subscription = false
+
+# -----------------------------------------------------------------------------
+# Optional: IAM (Resource Pools, Scoped Provisioner Role, User, Token, ACLs)
+# -----------------------------------------------------------------------------
+# iam_pools = {
+#   infra      = { comment = "Core infrastructure (AdGuard Home, DNS, proxy)" }
+#   kubernetes = { comment = "Talos Linux Kubernetes cluster" }
+#   workloads  = { comment = "Fedora CoreOS VMs and Debian LXCs" }
+#   templates  = { comment = "Base VM templates" }
+# }
+#
+# iam_roles = {
+#   Provisioner = {
+#     privileges = [
+#       "Datastore.Allocate",
+#       "Datastore.AllocateSpace",
+#       "Datastore.AllocateTemplate",
+#       "Datastore.Audit",
+#       "Pool.Allocate",
+#       "Pool.Audit",
+#       "SDN.Use",
+#       "Sys.Audit",
+#       "VM.Allocate",
+#       "VM.Audit",
+#       "VM.Clone",
+#       "VM.Config.CDROM",
+#       "VM.Config.Cloudinit",
+#       "VM.Config.CPU",
+#       "VM.Config.Disk",
+#       "VM.Config.HWType",
+#       "VM.Config.Memory",
+#       "VM.Config.Network",
+#       "VM.Config.Options",
+#       "VM.PowerMgmt",
+#     ]
+#   }
+# }
+#
+# iam_users = {
+#   "provisioner@pve" = {
+#     comment = "Scoped workload provisioning user"
+#   }
+# }
+#
+# iam_tokens = {
+#   provisioner_tofu = {
+#     user_id               = "provisioner@pve"
+#     token_name            = "tofu"
+#     comment               = "OpenTofu workload provisioning token"
+#     privileges_separation = true
+#   }
+# }
+#
+# iam_acls = {
+#   provisioner_user = {
+#     path    = "/"
+#     role_id = "Provisioner"
+#     user_id = "provisioner@pve"
+#   }
+#   provisioner_token = {
+#     path     = "/"
+#     role_id  = "Provisioner"
+#     token_id = "provisioner@pve!tofu"
+#   }
+# }
+
+# -----------------------------------------------------------------------------
+# Optional: Local / Shared Images (Debian LXC, Fedora CoreOS, Talos Linux)
+# Update URLs/versions to the latest releases before applying.
+# -----------------------------------------------------------------------------
+# images = {
+#   debian-12-lxc = {
+#     url          = "http://download.proxmox.com/images/system/debian-12-standard_12.12-1_amd64.tar.zst"
+#     content_type = "vztmpl"
+#     datastore_id = "local"
+#   }
+#   talos-linux = {
+#     # Generate a custom schematic with qemu-guest-agent at https://factory.talos.dev/
+#     url          = "https://factory.talos.dev/image/ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515/v1.9.5/metal-amd64.iso"
+#     content_type = "iso"
+#     datastore_id = "local"
+#     file_name    = "talos-v1.9.5-metal-amd64.iso"
+#   }
+#   fedora-coreos = {
+#     # Latest Proxmox VE qcow2.xz URL: https://fedoraproject.org/coreos/download/
+#     url                     = "https://builds.coreos.fedoraproject.org/prod/streams/stable/builds/41.20250302.3.2/x86_64/fedora-coreos-41.20250302.3.2-proxmoxve.x86_64.qcow2.xz"
+#     content_type            = "import"
+#     datastore_id            = "local"
+#     file_name               = "fedora-coreos-41.20250302.3.2-proxmoxve.x86_64.qcow2"
+#     decompression_algorithm = "xz"
+#   }
+# }
+
+# -----------------------------------------------------------------------------
+# Optional: TrueNAS NFS Shares (leave commented out / empty to skip)
+# -----------------------------------------------------------------------------
+# nfs_shares = {
+#   truenas-iso = {
+#     server  = "192.168.1.20"
+#     export  = "/mnt/tank/proxmox/iso"
+#     content = ["iso", "vztmpl", "snippets"]
+#     options = "vers=4.2"
+#   }
+# }
+
+# -----------------------------------------------------------------------------
+# Optional: Proxmox Backup Server (PBS) & Scheduled Backup Jobs
+# Provide matching secrets via TF_VAR_pbs_passwords in ~/.mise/.env:
+#   TF_VAR_pbs_passwords='{"pbs-main":"<token-secret>"}'
+# -----------------------------------------------------------------------------
+# pbs_datastores = {
+#   pbs-main = {
+#     server      = "192.168.1.25"
+#     datastore   = "proxmox-backups"
+#     username    = "proxmox@pbs!cluster"
+#     fingerprint = "aa:bb:cc:..."
+#   }
+# }
+#
+# backup_jobs = {
+#   nightly-all = {
+#     storage  = "pbs-main"
+#     schedule = "*-*-* 02:00"
+#     all      = true
+#     mode     = "snapshot"
+#     compress = "zstd"
+#   }
+# }
+
+# -----------------------------------------------------------------------------
+# Optional: Additional ZFS Pools & Multi-Node ZFS Replication
+# -----------------------------------------------------------------------------
+# zfs_pools = {
+#   nvme-zfs = {
+#     zfs_pool       = "tank/vm-storage"
+#     content        = ["images", "rootdir"]
+#     thin_provision = true
+#   }
+# }
+#
+# zfs_replications = {
+#   "100-0" = {
+#     target   = "pve02"
+#     schedule = "*/5"
+#     comment  = "Replicate VM 100 to pve02"
+#   }
+# }
+
+# Optional provider overrides (prefer setting PROXMOX_VE_* in ~/.mise/.env):
+# proxmox_endpoint = "https://192.168.1.10:8006/"
+# proxmox_insecure = true

@@ -21,7 +21,7 @@ jobs:
       security-events: write  # required to upload SARIF results to GitHub Advanced Security
     uses: joeckr/ci-templates/.github/workflows/trivy-config.yml@b55523e643c35fb492416f3008dc4a56d4d5dd64  # v1.26.0
     with:
-      scan-ref: 'deploy'
+      scan-ref: '.'
   zizmor:
     permissions:
       contents: read

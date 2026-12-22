@@ -18,7 +18,6 @@ steps {
   ["tombi"] = Builtins.tombi
   ["tombi-format"] = Builtins.tombi_format
   ["yamllint"] = (Builtins.yamllint) {
-    exclude = List("**/templates/**")
     check = "yamllint -d '{extends: default, rules: {comments: {min-spaces-from-content: 1}, line-length: {max: 140, level: warning}, truthy: {check-keys: false}, document-start: disable}}' --strict {{files}}"
   }
 
@@ -28,36 +27,26 @@ steps {
     fix = "addlicense -c 'Joseph Christopher King' -l mit -v {{files}}"
   }
 
-  ["helm-lint"] {
-    glob = Regex(#"^.*(Chart\.yaml|values\.yaml|templates/.*\\.yaml)$"#)
-    check = "helm lint deploy/helm/"
-  }
-
   ["tofu-fmt"] {
-    glob = Regex(#"^deploy/tofu/.*\.(tf|tofu)$"#)
-    check = "tofu fmt -check -diff -recursive deploy/tofu"
-    fix = "tofu fmt -recursive deploy/tofu"
+    glob = Regex(#"^(modules|stacks)/.*\.(tf|tofu)$"#)
+    check = "tofu fmt -check -diff -recursive ."
+    fix = "tofu fmt -recursive ."
   }
 
   ["tflint"] {
-    glob = Regex(#"^deploy/tofu/.*\.(tf|tofu)$"#)
-    check = "for dir in deploy/tofu/*/*; do [ -d \"$dir\" ] && tflint --chdir=\"$dir\"; done"
+    glob = Regex(#"^(modules|stacks)/.*\.(tf|tofu)$"#)
+    check = "for dir in modules/* stacks/*; do [ -d \"$dir\" ] && tflint --chdir=\"$dir\"; done"
   }
 
   ["tofu-docs"] {
-    glob = Regex(#"^deploy/tofu/.*/.*\.(tf|tofu|md)$"#)
-    check = "for dir in deploy/tofu/*/*; do [ -d \"$dir\" ] && terraform-docs markdown table --output-file README.md --output-mode inject --output-check \"$dir\"; done"
-    fix = "for dir in deploy/tofu/*/*; do [ -d \"$dir\" ] && terraform-docs markdown table --output-file README.md --output-mode inject \"$dir\"; done"
-  }
-
-  ["ansible-lint"] {
-    glob = Regex(#"^deploy/tofu/.*/ansible/.*\.(yml|yaml)$"#)
-    check = "for pb in deploy/tofu/*/*/ansible/playbook.yml; do [ -f \"$pb\" ] && ansible-lint \"$pb\"; done"
+    glob = Regex(#"^(modules|stacks)/.*/.*\.(tf|tofu|md)$"#)
+    check = "for dir in modules/* stacks/*; do [ -d \"$dir\" ] && terraform-docs markdown table --output-file README.md --output-mode inject --output-check \"$dir\"; done"
+    fix = "for dir in modules/* stacks/*; do [ -d \"$dir\" ] && terraform-docs markdown table --output-file README.md --output-mode inject \"$dir\"; done"
   }
 
   ["trivy-config"] {
-    glob = Regex(#"^deploy/.*\.(tf|tofu|yml|yaml)$"#)
-    check = "trivy config --severity CRITICAL,HIGH --exit-code 1 deploy"
+    glob = Regex(#"^(modules|stacks)/.*\.(tf|tofu)$"#)
+    check = "trivy config --severity CRITICAL,HIGH --exit-code 1 ."
   }
 }
 
